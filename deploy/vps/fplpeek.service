@@ -1,0 +1,24 @@
+[Unit]
+Description=FPL Peek functions (formerly Netlify Functions)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fplpeek
+Group=fplpeek
+WorkingDirectory=/opt/fplpeek
+Environment=NODE_ENV=production PORT=8096 HOST=127.0.0.1 SITE_DIR=/opt/fplpeek/site BLOBS_DIR=/var/lib/fplpeek/blobs
+ExecStart=/usr/bin/node /opt/fplpeek/server.mjs
+Restart=always
+RestartSec=5
+MemoryMax=250M
+StateDirectory=fplpeek
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/fplpeek
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

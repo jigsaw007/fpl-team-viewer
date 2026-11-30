@@ -1,0 +1,8 @@
+{
+  "name": "@netlify/blobs",
+  "version": "0.0.0-vps",
+  "private": true,
+  "description": "File-based stand-in for Netlify Blobs on the VPS (only what fplpeek uses)",
+  "type": "module",
+  "exports": "./index.mjs"
+}

@@ -1,0 +1,46 @@
+# Add to /etc/caddy/Caddyfile once DNS for fplpeek.com and www.fplpeek.com points to the VPS.
+www.fplpeek.com {
+	redir https://fplpeek.com{uri} permanent
+}
+
+fplpeek.com {
+	encode gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	redir /pre-season / 301
+
+	@functions path /.netlify/functions/* /insights /insights/*
+	handle @functions {
+		reverse_proxy 127.0.0.1:8096
+	}
+
+	handle {
+		root * /opt/fplpeek/site
+		# Source, SQL and notes stay private (Netlify published the whole repo).
+		@hidden path /deploy/* /.git/* /node_modules/* /netlify/* /supabase/* /future/* /*.md /*.bak /PHASE*.txt /REMOVE_THESE_OLD_FILES.txt /package.json /package-lock.json /netlify.toml
+		respond @hidden 404
+
+		header /favicon.ico Cache-Control "public, max-age=604800"
+		header *.png Cache-Control "public, max-age=604800"
+		header /site.webmanifest {
+			Content-Type "application/manifest+json; charset=UTF-8"
+			Cache-Control "public, max-age=86400"
+		}
+		header /robots.txt Cache-Control "public, max-age=3600"
+		header /sitemap.xml Cache-Control "public, max-age=3600"
+		header /index.html Cache-Control "public, max-age=0, must-revalidate"
+		header /js/*.js Cache-Control "public, max-age=3600, must-revalidate"
+		header /css/*.css Cache-Control "public, max-age=3600, must-revalidate"
+
+		# Netlify served /about for about.html, folders by index.html, and everything else
+		# (the app's routes) by /index.html.
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server
+	}
+}
