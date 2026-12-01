@@ -19,17 +19,15 @@ DNS is managed in the Onamae.com rental server control panel (cp.onamae.ne.jp â†
 
 ## Updating the site or functions
 
-Pushing to GitHub no longer deploys anything. From the repo root on the Mac:
+Pushing to GitHub no longer deploys anything. After committing and pushing, run from the repo on the Mac:
 
 ```bash
-rsync -a --delete --exclude .git --exclude node_modules --exclude deploy --exclude .DS_Store -e "ssh -i ~/.ssh/kagoya_fplnepal" ./ root@207.148.106.109:/opt/fplpeek/site/
+./deploy/vps/deploy.sh
 ```
 
-Static file changes show up straight away. After changing a function, also restart:
-
-```bash
-ssh -i ~/.ssh/kagoya_fplnepal root@207.148.106.109 'systemctl restart fplpeek'
-```
+It syntax-checks the functions, copies the site (removing files you deleted), restarts the
+`fplpeek` service only when something under `netlify/` or `deploy/vps/` changed, and checks the live
+site. It warns about uncommitted changes and asks before deploying if GitHub has commits you haven't pulled.
 
 ## Checking it
 
